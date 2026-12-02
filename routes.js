@@ -26,6 +26,10 @@ const FRONTEND_ROUTES = require('./frontend-routes.json');
 
 const NO_ROUTE = '(no route)';
 
+// lastPath in HTML: at most this many characters, as the start of a GraphQL
+// query on /graphql
+const LAST_PATH_LENGTH = 60;
+
 // api: server/routes.ts. GraphQL is one row here (/graphql has one per
 // query), under the path the api should log for it
 const API = [
@@ -289,14 +293,20 @@ function createAggregator(compiled) {
     );
   };
 
-  // In HTML, in grey and on one line, like the start of a GraphQL query
+  // In HTML, in grey and on one line, like the start of a GraphQL query, cut
+  // at LAST_PATH_LENGTH characters (the whole path in the tooltip)
   const lastPath = (entry, output) => {
     const value = entry.get('lastPath') || '';
     if (output !== 'html') {
       return value;
     }
+    const shown =
+      value.length > LAST_PATH_LENGTH
+        ? `${value.slice(0, LAST_PATH_LENGTH)}…`
+        : value;
+    const title = shown === value ? '' : ` title="${util.escapeHtml(value)}"`;
     return util.safeHtml(
-      `<span class="grey" style="white-space: nowrap">${util.escapeHtml(value)}</span>`,
+      `<span class="grey" style="white-space: nowrap"${title}>${util.escapeHtml(shown)}</span>`,
     );
   };
 
