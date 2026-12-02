@@ -204,7 +204,7 @@ async function main() {
   run('git', ['fetch', '--quiet', 'origin'], { cwd: clone });
   const commit = run(
     'git',
-    ['rev-parse', `${option('commit', latestDeploy())}^{commit}`],
+    ['rev-parse', `${option('commit') || latestDeploy()}^{commit}`],
     {
       cwd: clone,
     },

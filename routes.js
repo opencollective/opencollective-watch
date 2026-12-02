@@ -168,34 +168,51 @@ const HIDDEN = '[redacted]';
 const isSensitive = (name, value) =>
   SENSITIVE_GROUP.test(name) || (name === 'version' && !/^v\d+$/i.test(value));
 
+// The values of sensitive groups of a route's match hidden in path, or null
+// when the match has none
+function hideSensitive(path, match, groups) {
+  const named = groups
+    ? groups.map((name, i) => [name, match.indices[i + 1]])
+    : Object.entries(match.indices.groups || {});
+  // Last first, so the indices of the others still hold
+  const hidden = named
+    .filter(
+      ([name, indices]) =>
+        indices && isSensitive(name, path.slice(indices[0], indices[1])),
+    )
+    .map(([, indices]) => indices)
+    .sort((a, b) => b[0] - a[0]);
+  if (hidden.length === 0) {
+    return null;
+  }
+  let shown = path;
+  for (const [start, end] of hidden) {
+    shown = shown.slice(0, start) + HIDDEN + shown.slice(end);
+  }
+  return shown;
+}
+
 // The route of a request path, as the service declares it, e.g.
 // /v1/collectives/nest/transactions → /v1/collectives/:collectiveSlug/transactions,
-// and the path with the values of sensitive groups hidden. Null when no route
-// matches
+// and the path with the values of sensitive groups hidden. The route is the
+// first that matches; the path is hidden by the first matching route with a
+// sensitive value, which may come later: the frontend's trailing slash
+// redirect (/:path*/) matches /reset-password/<token>/ first and has no
+// groups, the rewrite after it has the token. Null when no route matches
 function matchRoute(compiled, path) {
-  for (const { path: route, regexp, groups } of compiled) {
+  let route = null;
+  for (const { path: candidate, regexp, groups } of compiled) {
     const match = regexp.exec(path);
     if (!match) {
       continue;
     }
-    const named = groups
-      ? groups.map((name, i) => [name, match.indices[i + 1]])
-      : Object.entries(match.indices.groups);
-    // Last first, so the indices of the others still hold
-    const hidden = named
-      .filter(
-        ([name, indices]) =>
-          indices && isSensitive(name, path.slice(indices[0], indices[1])),
-      )
-      .map(([, indices]) => indices)
-      .sort((a, b) => b[0] - a[0]);
-    let shown = path;
-    for (const [start, end] of hidden) {
-      shown = shown.slice(0, start) + HIDDEN + shown.slice(end);
+    route = route ?? candidate;
+    const shown = hideSensitive(path, match, groups);
+    if (shown !== null) {
+      return { route, path: shown };
     }
-    return { route, path: shown };
   }
-  return null;
+  return route === null ? null : { route, path };
 }
 
 // A route declared as a regular expression, shown in the Express 5 syntax
