@@ -102,11 +102,24 @@ function isAsset(log) {
   return /^\/(_|static)/.test(log.getIn(['request', 'url']));
 }
 
-// frontend
+// frontend: /signin/<token> → /signin/_authentication_token_, the query
+// dropped. /signin/sent (a page of its own) and a trailing slash (redirected)
+// are kept, so /routes/frontend still tells these requests apart
+const SIGNIN = /^\/signin\/([^/?]*)(\/?)/;
+
 function redactSigninToken(log) {
-  return log.updateIn(['request', 'url'], (url) =>
-    url.startsWith('/signin/') ? '/signin/_authentication_token_' : url,
-  );
+  return log.updateIn(['request', 'url'], (url) => {
+    const match = SIGNIN.exec(url);
+    if (!match) {
+      return url;
+    }
+    const [, segment, slash] = match;
+    const kept =
+      segment === '' || segment.toLowerCase() === 'sent'
+        ? segment
+        : '_authentication_token_';
+    return `/signin/${kept}${slash}`;
+  });
 }
 
 // images: the images server fetching its own images, e.g. avatars for
