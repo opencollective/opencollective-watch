@@ -1,0 +1,1238 @@
+{
+  "repo": "opencollective/opencollective-frontend",
+  "commit": "956d93003fb310f0829f1a67fcf59b26ade6b479",
+  "routes": [
+    {
+      "type": "express",
+      "route": "/public/images",
+      "regexp": "^\\/public\\/images(?:\\/.*)?$"
+    },
+    {
+      "type": "express",
+      "route": "/favicon.:ext",
+      "regexp": "^\\/favicon\\.([^/]+?)\\/?$",
+      "groups": ["ext"]
+    },
+    {
+      "type": "express",
+      "route": "/api/download-file",
+      "regexp": "^\\/api\\/download-file\\/?$"
+    },
+    { "type": "redirect", "route": "/:path*/", "regexp": "^\\/.+\\/$" },
+    {
+      "type": "redirect",
+      "route": "/security.txt",
+      "regexp": "^(?!/_next)/security\\.txt(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "redirect",
+      "route": "/:slug/edit/:section*",
+      "regexp": "^(?!/_next)(?:/([^/]+?))/edit(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$",
+      "flags": "i",
+      "groups": ["slug", "section"]
+    },
+    {
+      "type": "redirect",
+      "route": "/:parentCollectiveSlug/events/:eventSlug/edit/:section*",
+      "regexp": "^(?!/_next)(?:/([^/]+?))/events(?:/([^/]+?))/edit(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$",
+      "flags": "i",
+      "groups": ["parentCollectiveSlug", "eventSlug", "section"]
+    },
+    {
+      "type": "redirect",
+      "route": "/:slug/dashboard/:section*",
+      "regexp": "^(?!/_next)(?:/([^/]+?))/dashboard(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$",
+      "flags": "i",
+      "groups": ["slug", "section"]
+    },
+    {
+      "type": "redirect",
+      "route": "/:parentCollectiveSlug?/:collectiveType(events|projects)?/:slug/admin/:section?/:subpath*",
+      "regexp": "^(?!/_next)(?:/([^/]+?))?(?:/(events|projects))?(?:/([^/]+?))/admin(?:/([^/]+?))?(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$",
+      "flags": "i",
+      "groups": [
+        "parentCollectiveSlug",
+        "collectiveType",
+        "slug",
+        "section",
+        "subpath"
+      ]
+    },
+    {
+      "type": "redirect",
+      "route": "/subscriptions",
+      "regexp": "^(?!/_next)/subscriptions(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "redirect",
+      "route": "/:slug/subscriptions",
+      "regexp": "^(?!/_next)(?:/([^/]+?))/subscriptions(?:/)?$",
+      "flags": "i",
+      "groups": ["slug"]
+    },
+    {
+      "type": "redirect",
+      "route": "/:slug/recurring-contributions/:tab(recurring|processing)?",
+      "regexp": "^(?!/_next)(?:/([^/]+?))/recurring-contributions(?:/(recurring|processing))?(?:/)?$",
+      "flags": "i",
+      "groups": ["slug", "tab"]
+    },
+    {
+      "type": "redirect",
+      "route": "/manage-contributions/:tab(recurring|processing)?",
+      "regexp": "^(?!/_next)/manage-contributions(?:/(recurring|processing))?(?:/)?$",
+      "flags": "i",
+      "groups": ["tab"]
+    },
+    {
+      "type": "redirect",
+      "route": "/:slug/manage-contributions/:tab(recurring|processing)?",
+      "regexp": "^(?!/_next)(?:/([^/]+?))/manage-contributions(?:/(recurring|processing))?(?:/)?$",
+      "flags": "i",
+      "groups": ["slug", "tab"]
+    },
+    {
+      "type": "redirect",
+      "route": "/:collectiveSlug/paymentmethod/:paymentMethodId/update",
+      "regexp": "^(?!/_next)(?:/([^/]+?))/paymentmethod(?:/([^/]+?))/update(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug", "paymentMethodId"]
+    },
+    {
+      "type": "redirect",
+      "route": "/support",
+      "regexp": "^(?!/_next)/support(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "redirect",
+      "route": "/hosts",
+      "regexp": "^(?!/_next)/hosts(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "redirect",
+      "route": "/discover",
+      "regexp": "^(?!/_next)/discover(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "redirect",
+      "route": "/create/opensource/:step*",
+      "regexp": "^(?!/_next)/create/opensource(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$",
+      "flags": "i",
+      "groups": ["step"]
+    },
+    {
+      "type": "file",
+      "route": "/.well-known/apple-developer-merchantid-domain-association",
+      "regexp": "^/\\.well-known/apple-developer-merchantid-domain-association\\/?$"
+    },
+    {
+      "type": "file",
+      "route": "/.well-known/security.txt",
+      "regexp": "^/\\.well-known/security\\.txt\\/?$"
+    },
+    {
+      "type": "file",
+      "route": "/robots-production.txt",
+      "regexp": "^/robots-production\\.txt\\/?$"
+    },
+    { "type": "page", "route": "/", "regexp": "^/$" },
+    {
+      "type": "page",
+      "route": "/accept-financial-contributions",
+      "regexp": "^/accept-financial-contributions\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/access-denied",
+      "regexp": "^/access-denied\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/api/docs/search",
+      "regexp": "^/api/docs/search\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/api/download-file",
+      "regexp": "^/api/download-file\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/api/github-repositories",
+      "regexp": "^/api/github-repositories\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/api/graphql/v1",
+      "regexp": "^/api/graphql/v1\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/api/graphql/v2",
+      "regexp": "^/api/graphql/v2\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/api/legacy/button",
+      "regexp": "^/api/legacy/button\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/api/legacy/contribute",
+      "regexp": "^/api/legacy/contribute\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/api/legacy/removed-widget",
+      "regexp": "^/api/legacy/removed-widget\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/api/legacy/widget",
+      "regexp": "^/api/legacy/widget\\/?$"
+    },
+    { "type": "page", "route": "/api/robots", "regexp": "^/api/robots\\/?$" },
+    {
+      "type": "page",
+      "route": "/api/users/exchange-login-token",
+      "regexp": "^/api/users/exchange-login-token\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/api/users/exists",
+      "regexp": "^/api/users/exists\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/api/users/refresh-token",
+      "regexp": "^/api/users/refresh-token\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/api/users/signin",
+      "regexp": "^/api/users/signin\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/api/users/two-factor-auth",
+      "regexp": "^/api/users/two-factor-auth\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/api/users/update-token",
+      "regexp": "^/api/users/update-token\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/applications",
+      "regexp": "^/applications\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/banner-iframe",
+      "regexp": "^/banner-iframe\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/become-a-host",
+      "regexp": "^/become-a-host\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/become-a-sponsor",
+      "regexp": "^/become-a-sponsor\\/?$"
+    },
+    { "type": "page", "route": "/button", "regexp": "^/button\\/?$" },
+    {
+      "type": "page",
+      "route": "/collective-contact",
+      "regexp": "^/collective-contact\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/collective-page",
+      "regexp": "^/collective-page\\/?$"
+    },
+    { "type": "page", "route": "/collectives", "regexp": "^/collectives\\/?$" },
+    {
+      "type": "page",
+      "route": "/confirm-guest",
+      "regexp": "^/confirm-guest\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/confirmCollectiveDeletion",
+      "regexp": "^/confirmCollectiveDeletion\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/confirmEmail",
+      "regexp": "^/confirmEmail\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/confirmOrder",
+      "regexp": "^/confirmOrder\\/?$"
+    },
+    { "type": "page", "route": "/contribute", "regexp": "^/contribute\\/?$" },
+    {
+      "type": "page",
+      "route": "/contribution-flow",
+      "regexp": "^/contribution-flow\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/conversation",
+      "regexp": "^/conversation\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/conversations",
+      "regexp": "^/conversations\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/create-collective",
+      "regexp": "^/create-collective\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/create-conversation",
+      "regexp": "^/create-conversation\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/create-expense",
+      "regexp": "^/create-expense\\/?$"
+    },
+    { "type": "page", "route": "/create-fund", "regexp": "^/create-fund\\/?$" },
+    {
+      "type": "page",
+      "route": "/create-grant",
+      "regexp": "^/create-grant\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/create-project",
+      "regexp": "^/create-project\\/?$"
+    },
+    { "type": "page", "route": "/createEvent", "regexp": "^/createEvent\\/?$" },
+    { "type": "page", "route": "/dashboard", "regexp": "^/dashboard\\/?$" },
+    {
+      "type": "page",
+      "route": "/embed/contribution-flow",
+      "regexp": "^/embed/contribution-flow\\/?$"
+    },
+    { "type": "page", "route": "/expense", "regexp": "^/expense\\/?$" },
+    { "type": "page", "route": "/expenses", "regexp": "^/expenses\\/?$" },
+    {
+      "type": "page",
+      "route": "/external-redirect",
+      "regexp": "^/external-redirect\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/fiscal-hosting",
+      "regexp": "^/fiscal-hosting\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/help-and-support",
+      "regexp": "^/help-and-support\\/?$"
+    },
+    { "type": "page", "route": "/home", "regexp": "^/home\\/?$" },
+    {
+      "type": "page",
+      "route": "/how-it-works",
+      "regexp": "^/how-it-works\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/legacy-pricing",
+      "regexp": "^/legacy-pricing\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/member-invitations",
+      "regexp": "^/member-invitations\\/?$"
+    },
+    { "type": "page", "route": "/new-pricing", "regexp": "^/new-pricing\\/?$" },
+    {
+      "type": "page",
+      "route": "/oauth/authorize",
+      "regexp": "^/oauth/authorize\\/?$"
+    },
+    { "type": "page", "route": "/order", "regexp": "^/order\\/?$" },
+    { "type": "page", "route": "/orders", "regexp": "^/orders\\/?$" },
+    {
+      "type": "page",
+      "route": "/organizations",
+      "regexp": "^/organizations\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/osc-host-application",
+      "regexp": "^/osc-host-application\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/reset-password",
+      "regexp": "^/reset-password\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/reset-password-completed",
+      "regexp": "^/reset-password-completed\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/reset-password-sent",
+      "regexp": "^/reset-password-sent\\/?$"
+    },
+    { "type": "page", "route": "/search", "regexp": "^/search\\/?$" },
+    {
+      "type": "page",
+      "route": "/search-results",
+      "regexp": "^/search-results\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/services/gocardless/callback",
+      "regexp": "^/services/gocardless/callback\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/services/paypal/oauth/callback",
+      "regexp": "^/services/paypal/oauth/callback\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/services/plaid/oauth/callback",
+      "regexp": "^/services/plaid/oauth/callback\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/services/stripe/oauth/callback",
+      "regexp": "^/services/stripe/oauth/callback\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/services/transferwise/oauth/callback",
+      "regexp": "^/services/transferwise/oauth/callback\\/?$"
+    },
+    { "type": "page", "route": "/signin", "regexp": "^/signin\\/?$" },
+    {
+      "type": "page",
+      "route": "/signinLinkSent",
+      "regexp": "^/signinLinkSent\\/?$"
+    },
+    { "type": "page", "route": "/signup", "regexp": "^/signup\\/?$" },
+    { "type": "page", "route": "/staticPage", "regexp": "^/staticPage\\/?$" },
+    {
+      "type": "page",
+      "route": "/submitted-expenses",
+      "regexp": "^/submitted-expenses\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/terms-of-fiscal-sponsorship",
+      "regexp": "^/terms-of-fiscal-sponsorship\\/?$"
+    },
+    { "type": "page", "route": "/tier", "regexp": "^/tier\\/?$" },
+    {
+      "type": "page",
+      "route": "/transactions",
+      "regexp": "^/transactions\\/?$"
+    },
+    {
+      "type": "page",
+      "route": "/unsubscribeEmail",
+      "regexp": "^/unsubscribeEmail\\/?$"
+    },
+    { "type": "page", "route": "/update", "regexp": "^/update\\/?$" },
+    {
+      "type": "page",
+      "route": "/updatePaymentMethod",
+      "regexp": "^/updatePaymentMethod\\/?$"
+    },
+    { "type": "page", "route": "/updates", "regexp": "^/updates\\/?$" },
+    {
+      "type": "rewrite",
+      "route": "/id/:id*",
+      "regexp": "^/id(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$",
+      "flags": "i",
+      "groups": ["id"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/permalink/:id*",
+      "regexp": "^/permalink(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$",
+      "flags": "i",
+      "groups": ["id"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:pageSlug(become-a-host|become-a-fiscal-host)",
+      "regexp": "^(?:/(become-a-host|become-a-fiscal-host))(?:/)?$",
+      "flags": "i",
+      "groups": ["pageSlug"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/fiscal-hosting",
+      "regexp": "^/fiscal-hosting(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "rewrite",
+      "route": "/tax-form",
+      "regexp": "^/tax-form(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "rewrite",
+      "route": "/organizations",
+      "regexp": "^/organizations(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "rewrite",
+      "route": "/solutions",
+      "regexp": "^/solutions(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "rewrite",
+      "route": "/:pageSlug(widgets|tos|privacypolicy|hiring|about)",
+      "regexp": "^(?:/(widgets|tos|privacypolicy|hiring|about))(?:/)?$",
+      "flags": "i",
+      "groups": ["pageSlug"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/opensource/apply/:step(intro|pick-repo|fees|form|success)",
+      "regexp": "^/opensource/apply(?:/(intro|pick-repo|fees|form|success))(?:/)?$",
+      "flags": "i",
+      "groups": ["step"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/signin/sent",
+      "regexp": "^/signin/sent(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "rewrite",
+      "route": "/reset-password/sent",
+      "regexp": "^/reset-password/sent(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "rewrite",
+      "route": "/reset-password/completed",
+      "regexp": "^/reset-password/completed(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "rewrite",
+      "route": "/oauth/authorize",
+      "regexp": "^/oauth/authorize(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "rewrite",
+      "route": "/deleteCollective/confirmed",
+      "regexp": "^/deleteCollective/confirmed(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "rewrite",
+      "route": "/signup/:step(verify|profile|organization|collective)?",
+      "regexp": "^/signup(?:/(verify|profile|organization|collective))?(?:/)?$",
+      "flags": "i",
+      "groups": ["step"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/organizations/new",
+      "regexp": "^/organizations/new(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "rewrite",
+      "route": "/dashboard",
+      "regexp": "^/dashboard(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "rewrite",
+      "route": "/workspace",
+      "regexp": "^/workspace(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "rewrite",
+      "route": "/dashboard/:slug/:section?/:subpath*",
+      "regexp": "^/dashboard(?:/([^/]+?))(?:/([^/]+?))?(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$",
+      "flags": "i",
+      "groups": ["slug", "section", "subpath"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/workspace/:slug/:section?/:subpath*",
+      "regexp": "^/workspace(?:/([^/]+?))(?:/([^/]+?))?(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$",
+      "flags": "i",
+      "groups": ["slug", "section", "subpath"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:parentCollectiveSlug/:collectiveType(events|projects)/:collectiveSlug/updates",
+      "regexp": "^(?:/([^/]+?))(?:/(events|projects))(?:/([^/]+?))/updates(?:/)?$",
+      "flags": "i",
+      "groups": ["parentCollectiveSlug", "collectiveType", "collectiveSlug"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:collectiveSlug/updates",
+      "regexp": "^(?:/([^/]+?))/updates(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:parentCollectiveSlug/:collectiveType(events|projects)/:collectiveSlug/updates/:updateSlug",
+      "regexp": "^(?:/([^/]+?))(?:/(events|projects))(?:/([^/]+?))/updates(?:/([^/]+?))(?:/)?$",
+      "flags": "i",
+      "groups": [
+        "parentCollectiveSlug",
+        "collectiveType",
+        "collectiveSlug",
+        "updateSlug"
+      ]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:collectiveSlug/updates/:updateSlug",
+      "regexp": "^(?:/([^/]+?))/updates(?:/([^/]+?))(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug", "updateSlug"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/paymentmethod/:paymentMethodId/update",
+      "regexp": "^/paymentmethod(?:/([^/]+?))/update(?:/)?$",
+      "flags": "i",
+      "groups": ["paymentMethodId"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:collectiveSlug/banner.html",
+      "regexp": "^(?:/([^/]+?))/banner\\.html(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:collectiveSlug/(collectives|widget).html",
+      "regexp": "^(?:/([^/]+?))(?:/(collectives|widget))\\.html(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug", "0"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/redirect",
+      "regexp": "^/redirect(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "rewrite",
+      "route": "/signin/:token?",
+      "regexp": "^/signin(?:/([^/]+?))?(?:/)?$",
+      "flags": "i",
+      "groups": ["token"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/reset-password/:token?",
+      "regexp": "^/reset-password(?:/([^/]+?))?(?:/)?$",
+      "flags": "i",
+      "groups": ["token"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/confirm/email/:token",
+      "regexp": "^/confirm/email(?:/([^/]+?))(?:/)?$",
+      "flags": "i",
+      "groups": ["token"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/confirm/guest/:token",
+      "regexp": "^/confirm/guest(?:/([^/]+?))(?:/)?$",
+      "flags": "i",
+      "groups": ["token"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/email/unsubscribe/:email/:slug/:type/:token",
+      "regexp": "^/email/unsubscribe(?:/([^/]+?))(?:/([^/]+?))(?:/([^/]+?))(?:/([^/]+?))(?:/)?$",
+      "flags": "i",
+      "groups": ["email", "slug", "type", "token"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:form(create-account)",
+      "regexp": "^(?:/(create-account))(?:/)?$",
+      "flags": "i",
+      "groups": ["form"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:collectiveSlug/:verb(contribute|donate)/button",
+      "regexp": "^(?:/([^/]+?))(?:/(contribute|donate))/button(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug", "verb"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:parentCollectiveSlug/events/(new|create)",
+      "regexp": "^(?:/([^/]+?))/events(?:/(new|create))(?:/)?$",
+      "flags": "i",
+      "groups": ["parentCollectiveSlug", "0"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:parentCollectiveSlug/projects/(new|create)",
+      "regexp": "^(?:/([^/]+?))/projects(?:/(new|create))(?:/)?$",
+      "flags": "i",
+      "groups": ["parentCollectiveSlug", "0"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:parentCollectiveSlug/:collectiveType(events|projects)/:collectiveSlug/contact",
+      "regexp": "^(?:/([^/]+?))(?:/(events|projects))(?:/([^/]+?))/contact(?:/)?$",
+      "flags": "i",
+      "groups": ["parentCollectiveSlug", "collectiveType", "collectiveSlug"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:collectiveSlug/contact",
+      "regexp": "^(?:/([^/]+?))/contact(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:parentCollectiveSlug/:collectiveType(events|projects)/:collectiveSlug/transactions",
+      "regexp": "^(?:/([^/]+?))(?:/(events|projects))(?:/([^/]+?))/transactions(?:/)?$",
+      "flags": "i",
+      "groups": ["parentCollectiveSlug", "collectiveType", "collectiveSlug"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:collectiveSlug/transactions",
+      "regexp": "^(?:/([^/]+?))/transactions(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:parentCollectiveSlug/:type(events|projects)/:collectiveSlug/expenses/new",
+      "regexp": "^(?:/([^/]+?))(?:/(events|projects))(?:/([^/]+?))/expenses/new(?:/)?$",
+      "flags": "i",
+      "groups": ["parentCollectiveSlug", "type", "collectiveSlug"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:collectiveSlug/expenses/new",
+      "regexp": "^(?:/([^/]+?))/expenses/new(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:parentCollectiveSlug/:type(events|projects)/:collectiveSlug/grants/new",
+      "regexp": "^(?:/([^/]+?))(?:/(events|projects))(?:/([^/]+?))/grants/new(?:/)?$",
+      "flags": "i",
+      "groups": ["parentCollectiveSlug", "type", "collectiveSlug"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:collectiveSlug/grants/new",
+      "regexp": "^(?:/([^/]+?))/grants/new(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:parentCollectiveSlug/:collectiveType(events|projects)/:collectiveSlug/expenses/:ExpenseId([0-9]+)",
+      "regexp": "^(?:/([^/]+?))(?:/(events|projects))(?:/([^/]+?))/expenses(?:/([0-9]+))(?:/)?$",
+      "flags": "i",
+      "groups": [
+        "parentCollectiveSlug",
+        "collectiveType",
+        "collectiveSlug",
+        "ExpenseId"
+      ]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:collectiveSlug/expenses/:ExpenseId([0-9]+)",
+      "regexp": "^(?:/([^/]+?))/expenses(?:/([0-9]+))(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug", "ExpenseId"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:parentCollectiveSlug/:collectiveType(events|projects)/:collectiveSlug/expenses",
+      "regexp": "^(?:/([^/]+?))(?:/(events|projects))(?:/([^/]+?))/expenses(?:/)?$",
+      "flags": "i",
+      "groups": ["parentCollectiveSlug", "collectiveType", "collectiveSlug"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:collectiveSlug/expenses",
+      "regexp": "^(?:/([^/]+?))/expenses(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:collectiveSlug/submitted-expenses",
+      "regexp": "^(?:/([^/]+?))/submitted-expenses(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:parentCollectiveSlug/:collectiveType(events|projects)/:collectiveSlug/orders",
+      "regexp": "^(?:/([^/]+?))(?:/(events|projects))(?:/([^/]+?))/orders(?:/)?$",
+      "flags": "i",
+      "groups": ["parentCollectiveSlug", "collectiveType", "collectiveSlug"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:collectiveSlug/orders",
+      "regexp": "^(?:/([^/]+?))/orders(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:parentCollectiveSlug/:collectiveType(events|projects)/:collectiveSlug/(orders|contributions)/:OrderId([0-9]+)",
+      "regexp": "^(?:/([^/]+?))(?:/(events|projects))(?:/([^/]+?))(?:/(orders|contributions))(?:/([0-9]+))(?:/)?$",
+      "flags": "i",
+      "groups": [
+        "parentCollectiveSlug",
+        "collectiveType",
+        "collectiveSlug",
+        "0",
+        "OrderId"
+      ]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:collectiveSlug/(orders|contributions)/:OrderId([0-9]+)",
+      "regexp": "^(?:/([^/]+?))(?:/(orders|contributions))(?:/([0-9]+))(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug", "0", "OrderId"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:collectiveSlug?/(orders|contributions)/:id([0-9]+)/confirm",
+      "regexp": "^(?:/([^/]+?))?(?:/(orders|contributions))(?:/([0-9]+))/confirm(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug", "0", "id"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/fund/:verb(apply|create)/:step(form)?",
+      "regexp": "^/fund(?:/(apply|create))(?:/(form))?(?:/)?$",
+      "flags": "i",
+      "groups": ["verb", "step"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:hostCollectiveSlug?/:verb(create)/:version(v2)?/:category(community|climate)?/:step(form)?",
+      "regexp": "^(?:/([^/]+?))?(?:/(create))(?:/(v2))?(?:/(community|climate))?(?:/(form))?(?:/)?$",
+      "flags": "i",
+      "groups": ["hostCollectiveSlug", "verb", "version", "category", "step"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:parentCollectiveSlug/events/:slug",
+      "regexp": "^(?:/([^/]+?))/events(?:/([^/]+?))(?:/)?$",
+      "flags": "i",
+      "groups": ["parentCollectiveSlug", "slug"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:parentCollectiveSlug/projects/:slug",
+      "regexp": "^(?:/([^/]+?))/projects(?:/([^/]+?))(?:/)?$",
+      "flags": "i",
+      "groups": ["parentCollectiveSlug", "slug"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:collectiveSlug/:verb(tiers|contribute|events|projects|connected-collectives)",
+      "regexp": "^(?:/([^/]+?))(?:/(tiers|contribute|events|projects|connected-collectives))(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug", "verb"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:parentCollectiveSlug/:collectiveType(events|projects)/:collectiveSlug/:verb(tiers|contribute|connected-collectives)",
+      "regexp": "^(?:/([^/]+?))(?:/(events|projects))(?:/([^/]+?))(?:/(tiers|contribute|connected-collectives))(?:/)?$",
+      "flags": "i",
+      "groups": [
+        "parentCollectiveSlug",
+        "collectiveType",
+        "collectiveSlug",
+        "verb"
+      ]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:collectiveSlug/:verb(tiers|contribute|connected-collectives)",
+      "regexp": "^(?:/([^/]+?))(?:/(tiers|contribute|connected-collectives))(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug", "verb"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/embed/:parentCollectiveSlug/:collectiveType(events|projects)/:collectiveSlug/:verb(donate)/:step(/details|profile|payment|summary|success)?",
+      "regexp": "^/embed(?:/([^/]+?))(?:/(events|projects))(?:/([^/]+?))(?:/(donate))(?:/(/details|profile|payment|summary|success))?(?:/)?$",
+      "flags": "i",
+      "groups": [
+        "parentCollectiveSlug",
+        "collectiveType",
+        "collectiveSlug",
+        "verb",
+        "step"
+      ]
+    },
+    {
+      "type": "rewrite",
+      "route": "/embed/:collectiveSlug/:verb(donate)/:step(/details|profile|payment|summary|success)?",
+      "regexp": "^/embed(?:/([^/]+?))(?:/(donate))(?:/(/details|profile|payment|summary|success))?(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug", "verb", "step"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/embed/:parentCollectiveSlug/:collectiveType(events|projects)/:collectiveSlug/contribute/:tierSlug?-:tierId([0-9]+)/:action(checkout)?/:step(/details|profile|payment|summary|success)?",
+      "regexp": "^/embed(?:/([^/]+?))(?:/(events|projects))(?:/([^/]+?))/contribute(?:/([^/]+?))?-([0-9]+)(?:/(checkout))?(?:/(/details|profile|payment|summary|success))?(?:/)?$",
+      "flags": "i",
+      "groups": [
+        "parentCollectiveSlug",
+        "collectiveType",
+        "collectiveSlug",
+        "tierSlug",
+        "tierId",
+        "action",
+        "step"
+      ]
+    },
+    {
+      "type": "rewrite",
+      "route": "/embed/:collectiveSlug/contribute/:tierSlug?-:tierId([0-9]+)/:action(checkout)?/:step(/details|profile|payment|summary|success)?",
+      "regexp": "^/embed(?:/([^/]+?))/contribute(?:/([^/]+?))?-([0-9]+)(?:/(checkout))?(?:/(/details|profile|payment|summary|success))?(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug", "tierSlug", "tierId", "action", "step"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:parentCollectiveSlug/:collectiveType(events|projects)/:collectiveSlug/:verb(tiers|contribute)/:tierSlug?-:tierId([0-9]+)",
+      "regexp": "^(?:/([^/]+?))(?:/(events|projects))(?:/([^/]+?))(?:/(tiers|contribute))(?:/([^/]+?))?-([0-9]+)(?:/)?$",
+      "flags": "i",
+      "groups": [
+        "parentCollectiveSlug",
+        "collectiveType",
+        "collectiveSlug",
+        "verb",
+        "tierSlug",
+        "tierId"
+      ]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:collectiveSlug/:verb(tiers|contribute)/:tierSlug?-:tierId([0-9]+)",
+      "regexp": "^(?:/([^/]+?))(?:/(tiers|contribute))(?:/([^/]+?))?-([0-9]+)(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug", "verb", "tierSlug", "tierId"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:collectiveSlug/conversations",
+      "regexp": "^(?:/([^/]+?))/conversations(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:collectiveSlug/conversations/new",
+      "regexp": "^(?:/([^/]+?))/conversations/new(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:collectiveSlug/conversations/:slug?-:id([a-z0-9_]+)",
+      "regexp": "^(?:/([^/]+?))/conversations(?:/([^/]+?))?-([a-z0-9_]+)(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug", "slug", "id"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:collectiveSlug/:verb(contribute|donate)/button:size(|@2x).png",
+      "regexp": "^(?:/([^/]+?))(?:/(contribute|donate))/button(|@2x)\\.png(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug", "verb", "size"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:collectiveSlug/:verb(contribute|donate)/button.js",
+      "regexp": "^(?:/([^/]+?))(?:/(contribute|donate))/button\\.js(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug", "verb"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:collectiveSlug/:widget(widget|events|collectives|banner).js",
+      "regexp": "^(?:/([^/]+?))(?:/(widget|events|collectives|banner))\\.js(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug", "widget"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:collectiveSlug/:verb(order)/:tierId/:amount(\\d+)?/:interval(month|monthly|year|yearly)?",
+      "regexp": "^(?:/([^/]+?))(?:/(order))(?:/([^/]+?))(?:/(\\d+))?(?:/(month|monthly|year|yearly))?(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug", "verb", "tierId", "amount", "interval"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:collectiveSlug/:verb(donate|pay|contribute|order|events)/tier/:tierId-:tierSlug?/:step(/details|profile|payment|summary|success)?",
+      "regexp": "^(?:/([^/]+?))(?:/(donate|pay|contribute|order|events))/tier(?:/([^/]+?))-((?:(?!-)[^/])+?)?(?:/(/details|profile|payment|summary|success))?(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug", "verb", "tierId", "tierSlug", "step"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:parentCollectiveSlug/:collectiveType(events|projects)/:collectiveSlug/:verb(donate)/:step(/details|profile|payment|summary|success)?",
+      "regexp": "^(?:/([^/]+?))(?:/(events|projects))(?:/([^/]+?))(?:/(donate))(?:/(/details|profile|payment|summary|success))?(?:/)?$",
+      "flags": "i",
+      "groups": [
+        "parentCollectiveSlug",
+        "collectiveType",
+        "collectiveSlug",
+        "verb",
+        "step"
+      ]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:collectiveSlug/:verb(donate)/:step(/details|profile|payment|summary|success)?",
+      "regexp": "^(?:/([^/]+?))(?:/(donate))(?:/(/details|profile|payment|summary|success))?(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug", "verb", "step"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:parentCollectiveSlug/:collectiveType(events|projects)/:collectiveSlug/:verb(contribute)/:tierSlug?-:tierId([0-9]+)/checkout/:step(/details|profile|payment|summary|success)?",
+      "regexp": "^(?:/([^/]+?))(?:/(events|projects))(?:/([^/]+?))(?:/(contribute))(?:/([^/]+?))?-([0-9]+)/checkout(?:/(/details|profile|payment|summary|success))?(?:/)?$",
+      "flags": "i",
+      "groups": [
+        "parentCollectiveSlug",
+        "collectiveType",
+        "collectiveSlug",
+        "verb",
+        "tierSlug",
+        "tierId",
+        "step"
+      ]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:collectiveSlug/:verb(contribute)/:tierSlug?-:tierId([0-9]+)/checkout/:step(/details|profile|payment|summary|success)?",
+      "regexp": "^(?:/([^/]+?))(?:/(contribute))(?:/([^/]+?))?-([0-9]+)/checkout(?:/(/details|profile|payment|summary|success))?(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug", "verb", "tierSlug", "tierId", "step"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:collectiveSlug/:verb(donate|pay|order)/:amount(\\d+)?/:interval(month|monthly|year|yearly)?/:description?",
+      "regexp": "^(?:/([^/]+?))(?:/(donate|pay|order))(?:/(\\d+))?(?:/(month|monthly|year|yearly))?(?:/([^/]+?))?(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug", "verb", "amount", "interval", "description"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:collectiveSlug/:verb(events|projects)/:eventSlug/order/:tierId/:step(/details|profile|payment|summary|success)?",
+      "regexp": "^(?:/([^/]+?))(?:/(events|projects))(?:/([^/]+?))/order(?:/([^/]+?))(?:/(/details|profile|payment|summary|success))?(?:/)?$",
+      "flags": "i",
+      "groups": ["collectiveSlug", "verb", "eventSlug", "tierId", "step"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:slug/accept-financial-contributions/host/:state(success)?",
+      "regexp": "^(?:/([^/]+?))/accept-financial-contributions/host(?:/(success))?(?:/)?$",
+      "flags": "i",
+      "groups": ["slug", "state"]
+    },
+    { "type": "rewrite", "route": "/", "regexp": "^/(?:/)?$", "flags": "i" },
+    {
+      "type": "rewrite",
+      "route": "/home",
+      "regexp": "^/home(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "rewrite",
+      "route": "/collectives",
+      "regexp": "^/collectives(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "rewrite",
+      "route": "/search",
+      "regexp": "^/search(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "rewrite",
+      "route": "/search-results",
+      "regexp": "^/search-results(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "rewrite",
+      "route": "/pricing",
+      "regexp": "^/pricing(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "rewrite",
+      "route": "/organizations/pricing",
+      "regexp": "^/organizations/pricing(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "rewrite",
+      "route": "/new-pricing",
+      "regexp": "^/new-pricing(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "rewrite",
+      "route": "/legacy-pricing",
+      "regexp": "^/legacy-pricing(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "rewrite",
+      "route": "/become-a-sponsor",
+      "regexp": "^/become-a-sponsor(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "rewrite",
+      "route": "/how-it-works",
+      "regexp": "^/how-it-works(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "rewrite",
+      "route": "/:action(help|contact)/:formConfirmation(success)?",
+      "regexp": "^(?:/(help|contact))(?:/(success))?(?:/)?$",
+      "flags": "i",
+      "groups": ["action", "formConfirmation"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/member-invitations",
+      "regexp": "^/member-invitations(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "rewrite",
+      "route": "/applications",
+      "regexp": "^/applications(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "rewrite",
+      "route": "/services/plaid/oauth/callback",
+      "regexp": "^/services/plaid/oauth/callback(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "rewrite",
+      "route": "/services/paypal/oauth/callback",
+      "regexp": "^/services/paypal/oauth/callback(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "rewrite",
+      "route": "/services/gocardless/callback",
+      "regexp": "^/services/gocardless/callback(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "rewrite",
+      "route": "/services/transferwise/oauth/callback",
+      "regexp": "^/services/transferwise/oauth/callback(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "rewrite",
+      "route": "/robots.txt",
+      "regexp": "^/robots\\.txt(?:/)?$",
+      "flags": "i"
+    },
+    {
+      "type": "rewrite",
+      "route": "/:slug",
+      "regexp": "^(?:/([^/]+?))(?:/)?$",
+      "flags": "i",
+      "groups": ["slug"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:slug/:action(apply)?/:mode(onboarding)?/:step(administrators|contact-info|success)?",
+      "regexp": "^(?:/([^/]+?))(?:/(apply))?(?:/(onboarding))?(?:/(administrators|contact-info|success))?(?:/)?$",
+      "flags": "i",
+      "groups": ["slug", "action", "mode", "step"]
+    },
+    {
+      "type": "rewrite",
+      "route": "/:hostCollectiveSlug/terms",
+      "regexp": "^(?:/([^/]+?))/terms(?:/)?$",
+      "flags": "i",
+      "groups": ["hostCollectiveSlug"]
+    },
+    {
+      "type": "page",
+      "route": "/api/connected-accounts/[service]/callback",
+      "regexp": "^\\/api\\/connected-accounts\\/([^/]+?)\\/callback\\/?$",
+      "groups": ["service"]
+    },
+    {
+      "type": "page",
+      "route": "/api/connected-accounts/[service]/oauthUrl",
+      "regexp": "^\\/api\\/connected-accounts\\/([^/]+?)\\/oauthUrl\\/?$",
+      "groups": ["service"]
+    },
+    {
+      "type": "page",
+      "route": "/api/id/[id]",
+      "regexp": "^\\/api\\/id\\/([^/]+?)\\/?$",
+      "groups": ["id"]
+    }
+  ]
+}

@@ -1,9 +1,10 @@
 // Routes aggregators: one per service with a route table below
-// (/routes/api, /routes/rest, /routes/images, /routes/contributors-svg), one
-// entry per route, as the service declares it: its log's route.path, which
-// Hyperwatch's Express input sets (docs/log.md, "Route"), e.g.
-// /v1/collectives/:collectiveSlug/transactions, a regular expression as its
-// literal. Grouped under one "routes" link in the top navigation.
+// (/routes/api, /routes/frontend, /routes/rest, /routes/images,
+// /routes/contributors-svg), one entry per route, as the service declares it:
+// its log's route.path, which Hyperwatch's Express input sets (docs/log.md,
+// "Route"), e.g. /v1/collectives/:collectiveSlug/transactions, a regular
+// expression as its literal. Grouped under one "routes" link in the top
+// navigation.
 //
 // Logs without a route (services on a Hyperwatch older than the route, or a
 // middleware such as /graphql, which Express gives no route) get it
@@ -12,10 +13,16 @@
 // src/server/routes.ts, images src/server/routes.ts, contributors-svg
 // src/server/routes.js. Update them when a service changes its routes; a
 // request no route matches is counted under "(no route)".
+//
+// The frontend's table is frontend-routes.json, generated from its deployed
+// commit by scripts/frontend-routes.js: its rewrites, redirects and pages,
+// which Next.js matches itself, so no frontend log has a route.
 
 const { app, lib, util } = require('@hyperwatch/hyperwatch');
 const html = require('@hyperwatch/hyperwatch/src/app/html');
 const { pathToRegexp } = require('path-to-regexp');
+
+const FRONTEND_ROUTES = require('./frontend-routes.json');
 
 const NO_ROUTE = '(no route)';
 
@@ -102,8 +109,13 @@ const CONTRIBUTORS_SVG = [
   /^\/(?<collectiveSlug>[^/]+?)\/(?<backerType>contributors)\.svg\/?$/i,
 ];
 
+// frontend: frontend-routes.json, each route with its regular expression as
+// Next.js compiles it (path-to-regexp v6 syntax, which v8 doesn't read)
+const FRONTEND = FRONTEND_ROUTES.routes;
+
 const ROUTES = {
   api: API,
+  frontend: FRONTEND,
   rest: REST,
   images: IMAGES,
   'contributors-svg': CONTRIBUTORS_SVG,
@@ -117,8 +129,16 @@ const SERVICES = Object.keys(ROUTES);
 // string as is, a regular expression as its literal. Express 5 paths
 // ('/:collectiveSlug/:backerType.svg', '/graphql{/:version}') go through
 // path-to-regexp v8, as in Express 5's router: case-insensitive and with an
-// optional trailing slash, like its default routing
+// optional trailing slash, like its default routing. A generated route
+// (frontend-routes.json) comes compiled: { route, regexp, flags, groups }
 function compileRoute(route) {
+  if (route && typeof route === 'object' && !(route instanceof RegExp)) {
+    return {
+      path: route.route,
+      regexp: new RegExp(route.regexp, `${route.flags || ''}d`),
+      groups: route.groups || [],
+    };
+  }
   if (typeof route === 'string') {
     const { regexp, keys } = pathToRegexp(route, {
       sensitive: false,
@@ -148,34 +168,51 @@ const HIDDEN = '[redacted]';
 const isSensitive = (name, value) =>
   SENSITIVE_GROUP.test(name) || (name === 'version' && !/^v\d+$/i.test(value));
 
+// The values of sensitive groups of a route's match hidden in path, or null
+// when the match has none
+function hideSensitive(path, match, groups) {
+  const named = groups
+    ? groups.map((name, i) => [name, match.indices[i + 1]])
+    : Object.entries(match.indices.groups || {});
+  // Last first, so the indices of the others still hold
+  const hidden = named
+    .filter(
+      ([name, indices]) =>
+        indices && isSensitive(name, path.slice(indices[0], indices[1])),
+    )
+    .map(([, indices]) => indices)
+    .sort((a, b) => b[0] - a[0]);
+  if (hidden.length === 0) {
+    return null;
+  }
+  let shown = path;
+  for (const [start, end] of hidden) {
+    shown = shown.slice(0, start) + HIDDEN + shown.slice(end);
+  }
+  return shown;
+}
+
 // The route of a request path, as the service declares it, e.g.
 // /v1/collectives/nest/transactions → /v1/collectives/:collectiveSlug/transactions,
-// and the path with the values of sensitive groups hidden. Null when no route
-// matches
+// and the path with the values of sensitive groups hidden. The route is the
+// first that matches; the path is hidden by the first matching route with a
+// sensitive value, which may come later: the frontend's trailing slash
+// redirect (/:path*/) matches /reset-password/<token>/ first and has no
+// groups, the rewrite after it has the token. Null when no route matches
 function matchRoute(compiled, path) {
-  for (const { path: route, regexp, groups } of compiled) {
+  let route = null;
+  for (const { path: candidate, regexp, groups } of compiled) {
     const match = regexp.exec(path);
     if (!match) {
       continue;
     }
-    const named = groups
-      ? groups.map((name, i) => [name, match.indices[i + 1]])
-      : Object.entries(match.indices.groups);
-    // Last first, so the indices of the others still hold
-    const hidden = named
-      .filter(
-        ([name, indices]) =>
-          indices && isSensitive(name, path.slice(indices[0], indices[1])),
-      )
-      .map(([, indices]) => indices)
-      .sort((a, b) => b[0] - a[0]);
-    let shown = path;
-    for (const [start, end] of hidden) {
-      shown = shown.slice(0, start) + HIDDEN + shown.slice(end);
+    route = route ?? candidate;
+    const shown = hideSensitive(path, match, groups);
+    if (shown !== null) {
+      return { route, path: shown };
     }
-    return { route, path: shown };
   }
-  return null;
+  return route === null ? null : { route, path };
 }
 
 // A route declared as a regular expression, shown in the Express 5 syntax
@@ -201,6 +238,12 @@ function readableRoute(route) {
   return path.replace(/\\(.)/g, '$1');
 }
 
+// A route that takes any path says nothing about the request: the frontend
+// hands everything Express doesn't answer to Next.js with
+// app.all('/{*splat}'), which Hyperwatch 5.9.0+ logs as its route. Such a
+// route is recomputed from the table, like a log without one
+const CATCH_ALL = /^\/?(?:\{\*\w+\}|\*\w*|\(\.\*\))$/;
+
 const pathOf = (log) => (log.getIn(['request', 'url']) || '').split('?')[0];
 
 function createAggregator(compiled) {
@@ -208,12 +251,14 @@ function createAggregator(compiled) {
   const aggregator = new Aggregator();
 
   // The route the service logged, or else recomputed from its table
-  aggregator.setIdentifier(
-    (log) =>
-      log.getIn(['route', 'path']) ||
+  aggregator.setIdentifier((log) => {
+    const logged = log.getIn(['route', 'path']);
+    return (
+      (logged && !CATCH_ALL.test(logged) && logged) ||
       matchRoute(compiled, pathOf(log))?.route ||
-      NO_ROUTE,
-  );
+      NO_ROUTE
+    );
+  });
 
   // The latest request: its path, and who sent it, as on /graphql
   aggregator.setEnricher((entry, log) => {

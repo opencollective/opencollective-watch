@@ -90,7 +90,7 @@ Run it after deploys and commit the file.
 
 ### Requests by route
 
-`/routes/api`, `/routes/rest`, `/routes/images` and `/routes/contributors-svg` have one row per
+`/routes/api`, `/routes/frontend`, `/routes/rest`, `/routes/images` and `/routes/contributors-svg` have one row per
 route, as the service declares it: the `route.path` that Hyperwatch's Express input logs
 ([log.md, Route](https://github.com/hyperwatch/hyperwatch/blob/main/docs/log.md#route)), such as
 `/v1/collectives/:collectiveSlug/transactions`. A route declared as a regular expression is logged
@@ -105,8 +105,18 @@ which Express gives no route) gets it recomputed from the route tables in `route
 each service's routes in the same order: update them when a service changes its routes. Requests
 that no route matches are counted under `(no route)`. The latest path hides the values of
 parameters that hold a credential or personal data (`apiKey`, `email`, `token`…), since aggregators
-are persisted. The frontend has no table: its routes are Next.js rewrites (`rewrites.ts`), too many
-and changing too often to copy; it gets rows once it sets `req.hyperwatch.route`.
+are persisted.
+
+The frontend's logs never have a route: Next.js matches its rewrites, redirects and pages itself.
+Its table, `frontend-routes.json`, is generated from the deployed commit by
+`node scripts/frontend-routes.js` (latest deploy of `oc-prod-frontend` from `heroku releases`, or
+`--commit <sha>`; local clone in `~/Dev/opencollective/frontend`, its `node_modules` installed),
+with Next.js's own compiler, in its order: the Express routes of `server/routes.ts`, the trailing
+slash and `next.config.js` redirects, the files of `public/` and the pages, the rewrites
+(`rewrites.ts`), the pages with a parameter. A row is the route as declared: a rewrite's `source`
+(`/:collectiveSlug/expenses/:ExpenseId([0-9]+)`) or a page's path (`/signin`). Run it after a
+frontend deploy that changes its routes (requests piling up under `(no route)` with a 200 are the
+sign), commit the file and restart Watch.
 
 ### One process per service
 
