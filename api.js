@@ -7,6 +7,7 @@ const uuid = require('uuid');
 const { basicAuth } = require('./basic-auth');
 const { setClientWorkerIdentity } = require('./cloudflare-worker');
 const { setAppsScriptIdentity } = require('./google-apps-script');
+const { setFediverseIdentity } = require('./fediverse');
 const { mountDashboard } = require('./dashboard');
 const {
   hasGraphql,
@@ -65,6 +66,7 @@ pipeline
   .map(setApplicationAndIdentity, 'set application & identity')
   .map(setClientWorkerIdentity, 'set client worker identity')
   .map(setAppsScriptIdentity, 'set apps script identity')
+  .map(setFediverseIdentity, 'set fediverse identity')
   // Before registering main, so every node derived from it has the hash
   .map(setGraphqlHash, 'compute graphql hash')
   .map(setGraphqlVersion, 'set graphql version')
