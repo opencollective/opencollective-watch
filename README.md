@@ -56,6 +56,10 @@ calls, remembered until Watch restarts (`contributors-svg.js`).
 Google Apps Script calls get `apps-script:<id>`, the script id from their user agent, when they
 come from Google's user-triggered fetchers ranges (`google-user-triggered-fetchers-ips.json` in
 Hyperwatch's `src/data`).
+Fediverse servers (Mastodon, Misskey, Pleroma, Akkoma, Iceshrimp…) get `fediverse:<domain>`, the
+server named in their user agent, when that domain resolves to the request's address or the
+address's forward-confirmed reverse DNS name is under it (`fediverse.js`, lookups cached an hour).
+Servers that fetch from another machine, or whose domain is behind a CDN, get no identity.
 The nodes are:
 
 - `main`: every request

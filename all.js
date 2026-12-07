@@ -11,6 +11,7 @@ const { basicAuth } = require('./basic-auth');
 const { setClientWorkerIdentity } = require('./cloudflare-worker');
 const { setContributorsSvgIdentity } = require('./contributors-svg');
 const { setAppsScriptIdentity } = require('./google-apps-script');
+const { setFediverseIdentity } = require('./fediverse');
 const { mountDashboard } = require('./dashboard');
 const { createDiskCodec } = require('./disk');
 const {
@@ -144,6 +145,7 @@ pipeline
   .map(forSource('images', setImagesIdentity), 'images: set images identity')
   .map(setClientWorkerIdentity, 'set client worker identity')
   .map(setAppsScriptIdentity, 'set apps script identity')
+  .map(setFediverseIdentity, 'set fediverse identity')
   .map(setContributorsSvgIdentity, 'set contributors-svg self-calls identity')
   .registerNode('main');
 
