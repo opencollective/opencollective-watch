@@ -31,6 +31,7 @@ const {
   transformInput,
   verifyServiceSecret,
 } = require('./transforms');
+const { registerUserAgentsAggregator } = require('./useragents');
 
 const { pipeline, input, lib, modules } = hyperwatch;
 
@@ -162,6 +163,10 @@ for (const source of Object.keys(SOURCES)) {
 // /routes/contributors-svg: requests by route (see routes.js)
 
 registerRoutesAggregators(pipeline, Object.keys(SOURCES));
+
+// /useragents: requests by User-Agent header (see useragents.js)
+
+registerUserAgentsAggregator(pipeline);
 
 // api: split into graphql (with graphql-mutation, graphql-slow…) and other.
 // Calls from our own services are told apart by identity (Open Collective
