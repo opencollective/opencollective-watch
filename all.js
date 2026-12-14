@@ -29,7 +29,7 @@ const {
   setApplicationAndIdentity,
   setImagesIdentity,
   transformInput,
-  verifyServiceSecret,
+  setVerifiedService,
 } = require('./transforms');
 
 const { pipeline, input, lib, modules } = hyperwatch;
@@ -81,7 +81,7 @@ const SOURCES = {
     // The GraphQL hash before main, so the logs on disk have it too
     prepare: (log) =>
       setGraphqlVersion(
-        setGraphqlHash(verifyServiceSecret(cloudflare.augment(log))),
+        setGraphqlHash(setVerifiedService(cloudflare.augment(log))),
       ),
   },
   frontend: {

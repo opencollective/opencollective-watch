@@ -34,7 +34,7 @@ const TRACING_HEADERS = [
 // upstream ("[Filtered]", "[verified]"…) are left as they are
 const CREDENTIAL_HEADERS = [
   'api-key',
-  // Replaced by [verified] / [unverified] on API logs (verifyServiceSecret),
+  // Replaced by [verified] / [unverified] on API logs (setVerifiedService),
   // as is on other services' logs
   'oc-secret',
   'personal-token',

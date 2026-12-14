@@ -49,7 +49,11 @@ services. `/addresses`, `/signatures` and `/identities` count a client across al
 Each request has a `source` field, the service that logged it (`api`, `frontend`, `images`,
 `rest`, `pdf`, `contributors-svg`), whoever issued it: API calls made by our own frontend are in
 `api` too. Calls from our own servers have their identity: `Open Collective Frontend`,
-`Open Collective Images`, `Open Collective REST`, `Open Collective PDF`, `Contributors SVG`.
+`Open Collective Images`, `Open Collective REST`, `Open Collective PDF`, `Contributors SVG`
+(`Vercel Frontend` for the frontend's Vercel deployment). Watch takes them from the API, which
+checks each server's secret and logs the server it recognized (`opencollective.service`); the
+`oc-secret` header is replaced with `[verified]` or `[unverified]` as logs arrive, so the secrets
+are never kept or shown. Requests forwarded by our Cloudflare Workers keep the visitor's identity.
 contributors-svg's requests to its own routes (banner avatars) carry no `oc-secret`: they get
 `Contributors SVG` when they come with its user agent from the address of one of its verified API
 calls, remembered until Watch restarts (`contributors-svg.js`).
@@ -146,14 +150,6 @@ Errors are kept in `logs/<config>.log`. If one process crashes, the others are s
 
 Optional environment variables:
 
-- `FRONTEND_OC_SECRET`, `IMAGES_OC_SECRET`, `REST_OC_SECRET`, `PDF_OC_SECRET`,
-  `CONTRIBUTORS_SVG_OC_SECRET`: the `OC_SECRET` of each of our servers. API calls whose `oc-secret`
-  header matches get that server's identity (`Open Collective Frontend`…); others don't. The
-  header's value is replaced with `[verified]` or `[unverified]` as logs arrive, so the secrets are
-  never kept or shown.
-- `VERCEL_FRONTEND_OC_SECRET`: the `OC_SECRET` of the frontend's Vercel deployment. Its API calls
-  get the identity `Vercel Frontend`. It must be set on Vercel too: without it, the frontend
-  sends a random secret that can't be verified.
 - `WATCH_SECRET`: puts Basic Auth in front of the whole instance (pages, JSON, CSV, log streams,
   WebSockets), with the username `WATCH_USERNAME` (default `opencollective`). Off when not set.
 - `HYPERWATCH_PERSISTENCE=true` (or `1`): save counters and history on shutdown and reload them at
