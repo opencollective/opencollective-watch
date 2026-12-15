@@ -1,5 +1,3 @@
-const crypto = require('crypto');
-
 const { util } = require('@hyperwatch/hyperwatch');
 
 // Per-service log transforms, shared by the service configs (api.js,
@@ -14,60 +12,46 @@ const SERVICE_IDENTITIES = {
   'contributors-svg': 'Contributors SVG',
 };
 
-// The environment variable holding the oc-secret each of our servers sends
-// when it calls the API. No entry for the API itself: it's the one being
-// called, and never sends oc-secret (it only reads oc-application, to name
-// GraphQL clients), so there's no API_OC_SECRET to verify.
-const SERVICE_SECRETS = {
-  frontend: 'FRONTEND_OC_SECRET',
-  images: 'IMAGES_OC_SECRET',
-  rest: 'REST_OC_SECRET',
-  pdf: 'PDF_OC_SECRET',
-  'contributors-svg': 'CONTRIBUTORS_SVG_OC_SECRET',
+// The service names the API gives to our servers (identifyService), as the
+// application each one sends in oc-application. The frontend also runs on
+// Vercel, with its own secret and its own identity. Not here: the API's
+// "workers" are our Cloudflare Workers, which forward the requests of any
+// visitor: those keep the visitor's identity.
+const API_SERVICES = {
+  frontend: 'frontend',
+  'frontend-vercel': 'frontend',
+  images: 'images',
+  rest: 'rest',
+  pdf: 'pdf',
+  'contributors-svg': 'contributors-svg',
 };
 
-// The frontend also runs on Vercel, with its own OC_SECRET
-// (VERCEL_FRONTEND_OC_SECRET) and its own identity
 const VERCEL_FRONTEND_IDENTITY = 'Vercel Frontend';
 
-function safeEqual(a, b) {
-  const x = Buffer.from(a);
-  const y = Buffer.from(b);
-  return x.length === y.length && crypto.timingSafeEqual(x, y);
-}
-
-function matchesSecret(secret, variable) {
-  const expected = variable ? process.env[variable] : undefined;
-  return (
-    Boolean(expected) &&
-    typeof secret === 'string' &&
-    safeEqual(secret, expected)
-  );
-}
-
-// api: check the oc-secret of a call against the one its server is configured
-// with (<SERVICE>_OC_SECRET), then replace it with [verified] or [unverified]:
-// logs are kept in history and shown, the secret must not be. Runs as logs
-// arrive, before any node keeps them.
-function verifyServiceSecret(log) {
+// api: the API checks the oc-secret of a call and logs which of our servers it
+// recognized as opencollective.service (name, verified). Watch uses that
+// decision, and replaces the header with [verified] or [unverified]: logs are
+// kept in history and shown, the secret must not be. Runs as logs arrive,
+// before any node keeps them.
+function setVerifiedService(log) {
   const secret = log.getIn(['request', 'headers', 'oc-secret']);
   if (secret === undefined) {
     return log;
   }
-  const application = log.getIn(['request', 'headers', 'oc-application']);
-  const vercel =
-    application === 'frontend' &&
-    matchesSecret(secret, 'VERCEL_FRONTEND_OC_SECRET');
+  const service = log.getIn(['opencollective', 'service', 'name']);
   const verified =
-    vercel || matchesSecret(secret, SERVICE_SECRETS[application]);
+    log.getIn(['opencollective', 'service', 'verified']) === true;
   log = log.setIn(
     ['request', 'headers', 'oc-secret'],
     verified ? '[verified]' : '[unverified]',
   );
-  if (vercel) {
+  if (!verified || !API_SERVICES[service]) {
+    return log;
+  }
+  if (service === 'frontend-vercel') {
     log = log.set('verifiedDeployment', 'vercel');
   }
-  return verified ? log.set('verifiedApplication', application) : log;
+  return log.set('verifiedApplication', API_SERVICES[service]);
 }
 
 // api: identify collectives (signed-in users…), and tag calls from our own
@@ -83,7 +67,7 @@ function setApplicationAndIdentity(log) {
   if (SERVICE_IDENTITIES[application]) {
     log = log.set('application', application);
     // Browsers also send oc-application (client-side GraphQL calls): only
-    // calls with a verified oc-secret (verifyServiceSecret) are our servers.
+    // calls with a verified oc-secret (setVerifiedService, from the API) are our servers.
     // Our server prevails over the user it calls on behalf of.
     if (log.get('verifiedApplication') === application) {
       log = log.set(
@@ -150,5 +134,5 @@ module.exports = {
   setApplicationAndIdentity,
   setImagesIdentity,
   transformInput,
-  verifyServiceSecret,
+  setVerifiedService,
 };

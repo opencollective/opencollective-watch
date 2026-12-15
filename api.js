@@ -20,7 +20,7 @@ const { hyperwatchOptions } = require('./options');
 const {
   setApplicationAndIdentity,
   transformInput,
-  verifyServiceSecret,
+  setVerifiedService,
 } = require('./transforms');
 
 const { pipeline, input, lib } = hyperwatch;
@@ -55,7 +55,7 @@ for (let i = 1; i <= serverCount; i++) {
 
   // oc-secret is checked and removed before any node keeps the logs
   pipeline.registerInput(
-    transformInput(websocketClientInput, verifyServiceSecret),
+    transformInput(websocketClientInput, setVerifiedService),
   );
 }
 
