@@ -90,6 +90,12 @@ The operations our services send link to their definition on GitHub (all of them
 tooltip), from `graphql-index.json`. Other queries show the start of their text instead: they come
 from other clients, or from code older than the index.
 
+A hash links to the query's page, `/graphql/<hash>` (`/graphql/<hash>.json`): its whole text, its row
+of the table and its definitions in our code. `?q=` searches the operation names, hashes and query
+texts of all the queries Watch holds, ignoring case: `/graphql?q=CollectivePage`, also on the JSON
+and CSV (`/graphql.json?q=…`) and on the `v1` and `v2` pages. Values written in a query show as `"…"`,
+except slugs, and aren't searched.
+
 `node scripts/graphql-index.js` rebuilds the index: for the latest deploys of each service
 (`--releases 3` by default, from `heroku releases`), it checks the commit out in a temporary
 worktree of the local clone (`~/Dev/opencollective/<service>`, or `--dir`, using its installed

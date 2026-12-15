@@ -117,7 +117,7 @@ overrides the directory).
 
 - **Lost on restart and deploy**, like everything on the dyno's disk, and the daily cycling restarts
   the dyno at most ~27.6 hours apart. They are never uploaded to S3.
-- **GraphQL query texts** are written once each to `graphql-queries.ndjson` (`{ hash, query }` per line) next to `node-main/`; logs keep `graphql.hash` (the hash of the `/graphql` table). Look one up with `grep '"hash":"<hash>"' graphql-queries.ndjson`.
+- **GraphQL query texts** are written once each to `graphql-queries.ndjson` (`{ hash, query }` per line) next to `node-main/`; logs keep `graphql.hash` (the hash of the `/graphql` table). Look one up with `grep '"hash":"<hash>"' graphql-queries.ndjson`, or on `/graphql/<hash>`.
 - **Left out of the files** (`disk.js`): tracing headers (`baggage`, `sentry-trace`, `x-request-id`,
   `x-request-start`), and the headers our infrastructure sets when they have their usual value
   (`x-forwarded-proto: https`, `server: Heroku`, `oc-env: production`…; any other value is kept).

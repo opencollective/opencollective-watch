@@ -1,5 +1,6 @@
 const { app, lib, util } = require('@hyperwatch/hyperwatch');
 const html = require('@hyperwatch/hyperwatch/src/app/html');
+const { AsyncLocalStorage } = require('async_hooks');
 const fs = require('fs');
 const path = require('path');
 
@@ -157,20 +158,41 @@ const LITERAL_OR_COMMENT = new RegExp(
   `(\\b(?:${SLUG_ARGUMENTS.join('|')})\\s*:\\s*)?("""[\\s\\S]*?"""|"(?:[^"\\\\]|\\\\.)*")|#[^\\n]*`,
   'g',
 );
-function queryStart(query) {
+// A query without the values written in it, but slugs. `comment` replaces
+// each comment, kept by default.
+const maskLiterals = (query, comment) =>
+  query.replace(LITERAL_OR_COMMENT, (match, slugArgument, literal) => {
+    if (literal === undefined) {
+      return comment === undefined ? match : comment;
+    }
+    return slugArgument ? match : '"…"';
+  });
+
+// A query on one line, without comments or the values written in it
+const queryLine = (query) =>
+  typeof query === 'string'
+    ? maskLiterals(query, ' ').replace(/\s+/g, ' ').trim()
+    : '';
+
+const queryStart = (query) => shorten(queryLine(query));
+
+// A query's whole text as its page shows it: its lines, without the values
+// written in it or the indentation they share (a template literal's)
+function queryText(query) {
   if (typeof query !== 'string') {
     return '';
   }
-  const text = query
-    .replace(LITERAL_OR_COMMENT, (match, slugArgument, literal) => {
-      if (literal === undefined) {
-        return ' '; // a comment
-      }
-      return slugArgument ? match : '"…"';
-    })
-    .replace(/\s+/g, ' ')
-    .trim();
-  return shorten(text);
+  const lines = maskLiterals(query)
+    .replace(/^(?:[^\S\n]*\n)+/, '')
+    .trimEnd()
+    .split('\n');
+  const indents = lines
+    .filter((line) => line.trim())
+    .map((line) => line.match(/^\s*/)[0].length);
+  const indent = Math.min(...indents);
+  return Number.isFinite(indent)
+    ? lines.map((line) => line.slice(indent)).join('\n')
+    : '';
 }
 
 // At most QUERY_START_LENGTH characters, then …
@@ -179,7 +201,9 @@ const shorten = (text) =>
     ? `${text.slice(0, QUERY_START_LENGTH)}…`
     : text;
 
-function createAggregator() {
+// name: where the aggregator is served (graphql, graphql/v1), for its links
+// index: where our services define each query (graphql-index.json)
+function createAggregator(name, index) {
   const { Aggregator } = lib.aggregator;
 
   const aggregator = new Aggregator();
@@ -222,17 +246,14 @@ function createAggregator() {
     );
   };
 
-  // Where our services define each query (graphql-index.json)
-  const index = loadIndex();
-
   // The operation name, sent or read from the query. In HTML, a query our
   // code defines shows it in the color of identities, linked to its
   // definition on GitHub (all of them in the tooltip); any other query shows its start instead, in grey and on one
   // line, which says more about an unknown client than its name.
   const operation = (entry, output) => {
-    const name = getOperationName(entry.get('graphql'));
+    const operationName = getOperationName(entry.get('graphql'));
     if (output !== 'html') {
-      return name || '';
+      return operationName || '';
     }
     const definitions = index.queries[entry.getIn(['graphql', 'hash'])] || [];
     const url = definitions.length && definitionUrl(index, definitions[0]);
@@ -242,10 +263,10 @@ function createAggregator() {
         ? util.safeHtml(
             `<span class="grey" style="white-space: nowrap">${util.escapeHtml(start)}</span>`,
           )
-        : name || '';
+        : operationName || '';
     }
-    const text = name
-      ? util.escapeHtml(name)
+    const text = operationName
+      ? util.escapeHtml(operationName)
       : `<span class="grey">${util.escapeHtml(start)}</span>`;
     const title = definitions
       .map((def) => `${def.service}: ${def.file}:${def.line}`)
@@ -264,7 +285,16 @@ function createAggregator() {
   const graphqlOperationFormatter = new lib.formatter.Formatter();
 
   graphqlOperationFormatter.setFormats([
-    ['hash', (entry) => entry.getIn(['graphql', 'hash']) || ''],
+    // In HTML, it links to the query's page (see registerQueryPage)
+    [
+      'hash',
+      (entry, output) => {
+        const hash = entry.getIn(['graphql', 'hash']) || '';
+        return hash && output === 'html'
+          ? util.safeHtml(`<a href="${name}/${hash}">${hash}</a>`)
+          : hash;
+      },
+    ],
     ['version', (entry) => entry.getIn(['graphql', 'version']) || ''],
     ['operation', operation],
     // The latest request's variables, as the logs show them (empty without any)
@@ -500,6 +530,114 @@ const AGGREGATOR_COLUMNS = [
   'lastSeen',
 ];
 
+// ?q= on an aggregator's page, JSON and CSV: only the queries with this text
+// in their operation name, hash or query (as queryLine() has it: a value
+// written in a query isn't searched), ignoring case. Hyperwatch's route reads
+// the entries with getData(), which doesn't know the request: the search
+// follows it in an AsyncLocalStorage. Before registerAggregator().
+function registerSearch(name, aggregator) {
+  const searches = new AsyncLocalStorage();
+
+  const getData = aggregator.getData.bind(aggregator);
+  aggregator.getData = (options) => {
+    const matches = searches.getStore();
+    if (!matches) {
+      return getData(options);
+    }
+    const { filter } = options;
+    return getData({
+      ...options,
+      filter: (entry) => (!filter || filter(entry)) && matches(entry),
+    });
+  };
+
+  app.api.get(`/${name}{.:format}`, (req, res, next) => {
+    const text =
+      typeof req.query.q === 'string'
+        ? req.query.q.replace(/\s+/g, ' ').trim().toLowerCase()
+        : '';
+    if (!text) {
+      return next();
+    }
+    const matches = (entry) =>
+      [
+        getOperationName(entry.get('graphql')),
+        entry.getIn(['graphql', 'hash']),
+        queryLine(entry.getIn(['graphql', 'query'])),
+      ].some((value) => value && value.toLowerCase().includes(text));
+    // Hyperwatch's empty page says that no logs came in
+    if (
+      !req.params.format &&
+      !req.query.raw &&
+      !aggregator.entries.some(matches)
+    ) {
+      return res.send(
+        html.page(
+          req,
+          { title: name },
+          `<p class="grey">No query matches “${util.escapeHtml(req.query.q)}”. <a href="${name}">All queries</a></p>`,
+        ),
+      );
+    }
+    searches.run(matches, next);
+  });
+}
+
+// One query of an aggregator, by the hash its table shows: /graphql/<hash>
+// and /graphql/<hash>.json, its row, its whole text (queryText()) and where
+// our services define it
+function registerQueryPage(name, aggregator, index) {
+  app.api.get(`/${name}/:hash{.:format}`, (req, res, next) => {
+    const { hash, format } = req.params;
+    // Entries are kept by the MD5 of their identifier
+    const entry =
+      /^[0-9a-f]{8}$/.test(hash) &&
+      (!format || format === 'json') &&
+      aggregator.get(util.md5(hash));
+    if (!entry) {
+      return next();
+    }
+    const query = queryText(entry.getIn(['graphql', 'query']));
+    const definitions = (index.queries[hash] || []).map((def) => ({
+      service: def.service,
+      file: def.file,
+      line: def.line,
+      url: definitionUrl(index, def),
+    }));
+    if (format === 'json') {
+      return res.send({
+        ...aggregator.formatter.formatObject(entry, 'text'),
+        query,
+        definitions,
+      });
+    }
+    const row = {
+      ...aggregator.formatter.formatObject(entry, 'html'),
+      // The text below has it all
+      operation: util.escapeHtml(
+        getOperationName(entry.get('graphql')) || '(anonymous)',
+      ),
+    };
+    const links = definitions.map(({ service, file, line, url }) => {
+      const text = util.escapeHtml(`${service}: ${file}:${line}`);
+      return url
+        ? `<a href="${util.escapeHtml(url)}" class="${RECOGNIZED_COLOR}">${text}</a>`
+        : text;
+    });
+    res.send(
+      html.page(
+        req,
+        { title: `${name}/${hash}` },
+        [
+          util.formatTable([row]),
+          `<pre>${util.escapeHtml(query)}</pre>`,
+          ...(links.length ? [`<p>${links.join('<br>')}</p>`] : []),
+        ].join(''),
+      ),
+    );
+  });
+}
+
 // Registers `graphql`, a branch of GraphQL logs (they need their graphql hash
 // and version first, see setGraphqlHash and setGraphqlVersion), as the
 // graphql node with its v1, v2, mutation and slow nodes, the /graphql,
@@ -509,13 +647,17 @@ function registerGraphqlNodes(graphql) {
 
   graphql.registerNode('graphql');
 
-  const aggregator = createAggregator();
+  const index = loadIndex();
+
+  const aggregator = createAggregator('graphql', index);
+  registerSearch('graphql', aggregator);
   graphql.map((log) => aggregator.processLog(log), 'graphql aggregator');
   app.api.registerAggregator('graphql', aggregator, {
     nav: { group: 'graphql', label: 'all' },
     identityFilter: true,
     columns: AGGREGATOR_COLUMNS,
   });
+  registerQueryPage('graphql', aggregator, index);
 
   // One node (graphql-v1) and one aggregator (/graphql/v1) per API version,
   // in the graphql navigation group after "all"
@@ -524,13 +666,15 @@ function registerGraphqlNodes(graphql) {
     node.registerNode(`graphql-${version}`);
 
     const name = `graphql/${version}`;
-    const versionAggregator = createAggregator();
+    const versionAggregator = createAggregator(name, index);
+    registerSearch(name, versionAggregator);
     node.map((log) => versionAggregator.processLog(log), `${name} aggregator`);
     app.api.registerAggregator(name, versionAggregator, {
       nav: { group: 'graphql', label: version },
       identityFilter: true,
       columns: AGGREGATOR_COLUMNS.filter((column) => column !== 'version'),
     });
+    registerQueryPage(name, versionAggregator, index);
   }
 
   graphql.filter(isMutation, 'is mutation').registerNode('graphql-mutation');
