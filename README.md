@@ -102,6 +102,30 @@ worktree of the local clone (`~/Dev/opencollective/<service>`, or `--dir`, using
 `node_modules`), finds its `gql` documents and computes the hash of the text Apollo Client sends.
 Run it after deploys and commit the file.
 
+### GraphQL fields
+
+`/graphql/fields` has one row per field of the API's v2 schema, root queries and mutations included,
+to find the ones nobody uses. `/graphql/v2` can't tell: past 1,000 queries, it drops the ones that
+are rarely sent. Here every field is kept, those never asked for with a `total` of 0.
+
+- `total` is the number of requests that asked for the field since the date in `since` (the first
+  start with this page, or with a schema that has the field). A field used for a yearly task needs a
+  year to show up.
+- A field of an interface has one row, on the interface: `Account.slug` counts `Collective.slug`.
+- A field is counted when the query has it, even under an `@include` or `@skip` that left it out.
+  Queries the API rejected (400) aren't counted. Arguments, enum values and input fields aren't
+  either.
+- Filters, also on the JSON and CSV: `?seen=no`, `?deprecated=yes`, `?kind=query` (or `mutation`,
+  `field`) and `?q=` in the field's name. `/graphql/fields.csv?seen=no&limit=5000` is the whole list
+  of fields never asked for.
+
+The counts are kept across restarts by the persistence, like the other aggregators.
+
+`node scripts/graphql-schema.js` writes the schema, `graphql-schema-v2.graphql`, from the latest
+deploy of the API. Run it after a deploy that changes the schema and commit the file: new fields get
+a row, removed ones lose theirs. Requests counted under `(not in schema)` are the sign that it's
+behind.
+
 ### Requests by route
 
 `/routes/api`, `/routes/frontend`, `/routes/rest`, `/routes/images` and `/routes/contributors-svg` have one row per

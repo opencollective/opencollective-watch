@@ -6,6 +6,7 @@ const path = require('path');
 
 const { pick } = require('lodash');
 
+const { registerFields } = require('./graphql-fields');
 const { registerSlowNodes } = require('./slow');
 
 // API nodes: the GraphQL ones are shared by the api config (below main) and
@@ -641,7 +642,8 @@ function registerQueryPage(name, aggregator, index) {
 // Registers `graphql`, a branch of GraphQL logs (they need their graphql hash
 // and version first, see setGraphqlHash and setGraphqlVersion), as the
 // graphql node with its v1, v2, mutation and slow nodes, the /graphql,
-// /graphql/v1 and /graphql/v2 aggregators and the GraphQL request format
+// /graphql/v1, /graphql/v2 and /graphql/fields aggregators and the GraphQL
+// request format
 function registerGraphqlNodes(graphql) {
   lib.logger.defaultFormatter.replaceFormat('request', formatRequest);
 
@@ -675,6 +677,10 @@ function registerGraphqlNodes(graphql) {
       columns: AGGREGATOR_COLUMNS.filter((column) => column !== 'version'),
     });
     registerQueryPage(name, versionAggregator, index);
+
+    if (version === 'v2') {
+      registerFields(node);
+    }
   }
 
   graphql.filter(isMutation, 'is mutation').registerNode('graphql-mutation');
